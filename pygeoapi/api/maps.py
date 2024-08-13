@@ -57,6 +57,7 @@ from pygeoapi.util import (
 )
 
 from . import APIRequest, API, validate_datetime, pre_load_colls
+from . import APIRequest, API, validate_datetime, pre_load_colls
 
 LOGGER = logging.getLogger(__name__)
 
@@ -69,7 +70,6 @@ DEFAULT_BBOX = [-180, -90, 180, 90]  # CRS84
 DEFAULT_CRS = 'http://www.opengis.net/def/crs/EPSG/0/4326'
 
 
-@pre_load_colls
 @pre_load_colls
 def get_collection_map(api: API, request: APIRequest,
                        dataset: str, style: str | None = None
