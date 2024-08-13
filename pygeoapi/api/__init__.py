@@ -43,6 +43,7 @@ Returns content from plugins and sets responses.
 from collections import ChainMap
 from copy import deepcopy
 from datetime import (datetime, timezone)
+from datetime import (datetime, timezone)
 from functools import partial
 from gzip import compress
 from http import HTTPStatus
@@ -137,6 +138,32 @@ def apply_gzip(headers: dict, content: Union[str, bytes]) -> Union[str, bytes]:
             headers.pop('Content-Encoding')
             LOGGER.error(f'Error in compression: {err}')
     return content
+
+
+def pre_load_colls(func):
+    """
+    Decorator function that makes sure the loaded collections are updated.
+    This is used when the resources are loaded dynamically, not strictly
+    from the yaml file.
+
+    :param func: decorated function
+
+    :returns: `func`
+    """
+
+    def inner(*args, **kwargs):
+        cls = args[0]
+
+        # Validation on the method name for the provided class instance on this
+        # decoration function
+        if hasattr(cls, 'reload_resources_if_necessary'):
+            # Validate the resources are up to date
+            cls.reload_resources_if_necessary()
+
+        # Continue
+        return func(*args, **kwargs)
+
+    return inner
 
 
 def pre_load_colls(func):
@@ -586,12 +613,16 @@ class API:
         # resources management on multiple distributed pygeoapi instances.
         self.load_resources()
 
+        # Now that the basic configuration is read, call the load_resources function.  # noqa
+        # This call enables the api engine to load resources dynamically.
+        # This pattern allows for loading resources coming from another
+        # source (e.g. a database) rather than from the yaml file.
+        # This, along with the @pre_load_colls decorative function, enables
+        # resources management on multiple distributed pygeoapi instances.
+        self.load_resources()
+
         self.manager = get_manager(self.config)
         LOGGER.info('Process manager plugin loaded')
-
-        if self.config.get('pubsub') is not None:
-            LOGGER.debug('Loading PubSub client')
-            self.pubsub_client = load_plugin('pubsub', self.config['pubsub'])
 
     def on_load_resources(self, resources: dict) -> dict:
         """
@@ -650,8 +681,8 @@ class API:
             # Reload the resources
             self.load_resources()
 
-    def get_exception(self, status: int, headers: dict, format_: str | None,
-                      code: str, description: str) -> Tuple[dict, int, str]:
+    def get_exception(self, status, headers, format_, code,
+                      description) -> Tuple[dict, int, str]:
         """
         Exception handler
 
@@ -1002,6 +1033,7 @@ def conformance(api: API, request: APIRequest) -> Tuple[dict, int, str]:
 
 
 @jsonldify
+@pre_load_colls
 @pre_load_colls
 def describe_collections(api: API, request: APIRequest,
                          dataset: str | None = None) -> Tuple[dict, int, str]:
