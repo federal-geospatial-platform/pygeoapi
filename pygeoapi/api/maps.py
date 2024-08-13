@@ -57,6 +57,7 @@ from pygeoapi.provider.base import (
 from pygeoapi.util import to_json, filter_dict_by_key_value
 
 from . import APIRequest, API, validate_datetime, pre_load_colls
+from . import APIRequest, API, validate_datetime, pre_load_colls
 
 LOGGER = logging.getLogger(__name__)
 
