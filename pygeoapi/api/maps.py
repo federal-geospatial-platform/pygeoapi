@@ -50,13 +50,12 @@ from pygeoapi.crs import transform_bbox, DEFAULT_CRS, get_uri
 from pygeoapi.formats import F_JSON, FORMAT_TYPES
 from pygeoapi.openapi import get_oas_30_parameters
 from pygeoapi.plugin import load_plugin
-from pygeoapi.provider import filter_providers_by_type, get_provider_by_type
-from pygeoapi.provider.base import (
-    ProviderGenericError, ProviderInvalidDataError
+from pygeoapi.provider.base import ProviderGenericError
+from pygeoapi.util import (
+    get_provider_by_type, to_json, filter_providers_by_type,
+    filter_dict_by_key_value
 )
-from pygeoapi.util import to_json, filter_dict_by_key_value
 
-from . import APIRequest, API, validate_datetime, pre_load_colls
 from . import APIRequest, API, validate_datetime, pre_load_colls
 
 LOGGER = logging.getLogger(__name__)
@@ -70,6 +69,7 @@ DEFAULT_BBOX = [-180, -90, 180, 90]  # CRS84
 DEFAULT_CRS = 'http://www.opengis.net/def/crs/EPSG/0/4326'
 
 
+@pre_load_colls
 @pre_load_colls
 def get_collection_map(api: API, request: APIRequest,
                        dataset: str, style: str | None = None
