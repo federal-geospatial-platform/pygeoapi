@@ -68,10 +68,7 @@ from pygeoapi.validator.base import ValidatorGenericError
 from pygeoapi.util import (to_json, filter_dict_by_key_value, str2bool,
                            render_j2_template, get_dataset_formatters)
 
-from . import (
-    APIRequest, API, SYSTEM_LOCALE, F_JSON, FORMAT_TYPES, F_HTML, F_JSONLD,
-    validate_bbox, validate_datetime, pre_load_colls
-)
+from . import APIRequest, API, SYSTEM_LOCALE, validate_bbox, validate_datetime, pre_load_colls
 
 LOGGER = logging.getLogger(__name__)
 
@@ -101,7 +98,6 @@ CONFORMANCE_CLASSES_RECORDS = [
     'http://www.opengis.net/spec/ogcapi-records-1/1.0/conf/json',
     'http://www.opengis.net/spec/ogcapi-records-1/1.0/conf/html'
 ]
-
 
 @pre_load_colls
 def get_collection_queryables(api: API, request: Union[APIRequest, Any],
@@ -236,7 +232,6 @@ def get_collection_queryables(api: API, request: Union[APIRequest, Any],
     headers['Content-Type'] = 'application/schema+json'
 
     return headers, HTTPStatus.OK, to_json(queryables, api.pretty_print)
-
 
 @pre_load_colls
 def get_collection_items(
@@ -733,7 +728,6 @@ def get_collection_items(
 
     return headers, HTTPStatus.OK, to_json(content, api.pretty_print)
 
-
 @pre_load_colls
 def manage_collection_item(
         api: API, request: APIRequest,
@@ -884,6 +878,8 @@ def manage_collection_item(
         LOGGER.debug('Publishing message')
         publish_message(api.pubsub_client, api.base_url, action, dataset,
                         identifier, payload)
+
+    return headers, http_status, ''
 
 @pre_load_colls
 def get_collection_item(api: API, request: APIRequest,
